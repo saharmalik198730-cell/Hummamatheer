@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الفيزياء السيكولوجية الذكية</title>
+    <style>
+        :root {
+            --primary: #00d2d3;
+            --dark-bg: #1e272e;
+            --card-bg: #2f3542;
+            --success: #1dd1a1;
+            --danger: #ff6b6b;
+            --text-light: #f1f2f6;
+            --accent-orange: #ff9f43;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            margin: 0;
+            padding: 0;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background-color: #101418;
+            color: white;
+            padding: 18px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 10px;
+        }
+
+        .room-badge {
+            background: var(--accent-orange);
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+            margin-bottom: 20px;
+            border: 1px solid #3d4656;
+        }
+
+        /* ستايل غرفة الليغو وتفكيك التعاريف */
+        .lego-dropzone {
+            background: #1e222b;
+            border: 3px dashed var(--primary);
+            border-radius: 14px;
+            min-height: 80px;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .lego-blocks-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #222831;
+            border-radius: 12px;
+        }
+
+        .lego-block {
+            background: linear-gradient(135deg, #341f97, #5f27cd);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.05rem;
+            box-shadow: 0 5px 0 #221075, 0 6px 10px rgba(0,0,0,0.3);
+            user-select: none;
+            transition: all 0.1s ease;
+            border: 1px solid #5f27cd;
+        }
+
+        .lego-block:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #221075, 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .lego-block.selected-in-zone {
+            background: linear-gradient(135deg, #009432, #4cd137);
+            box-shadow: 0 5px 0 #006422;
+            border-color: #4cd137;
+        }
+
+        /* نافذة بالعامية شني يعني */
+        .iraqi-explanation {
+            background: #383e4c;
+            border-right: 6px solid var(--accent-orange);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            color: #ffeaa7;
+            font-style: italic;
+        }
+
+        /* خيارات الاسئلة للغرفة الثالثة */
+        .option-btn {
+            background: #3d4656;
+            border: 2px solid #4f5b70;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            cursor: pointer;
+            text-align: right;
+            font-size: 1.1rem;
+            width: 100%;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #48546a;
+        }
+
+        .option-btn.correct {
+            background-color: rgba(29, 209, 161, 0.2) !important;
+            border-color: var(--success) !important;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(255, 107, 107, 0.2) !important;
+            border-color: var(--danger) !important;
+            color: var(--danger);
+        }
+
+        .explanation-box {
+            display: none;
+            background: #242a36;
+            border-right: 6px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #05c46b, #0be881);
+            color: black;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: none;
+            width: 100%;
+            margin-top: 15px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(11, 232, 129, 0.3);
+        }
+
+        .btn-clear-lego {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: #101418;
+            color: var(--primary);
+            font-size: 3rem;
+            line-height: 180px;
+            margin: 25px auto;
+            font-weight: bold;
+            border: 5px solid var(--primary);
+            box-shadow: 0 0 25px rgba(0, 210, 211, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">🎯 منصة الفيزياء السيكولوجية الذكية (المتسعات)</div>
+
+    <div class="container">
+        
+        <div id="lego-room" class="card">
+            <div class="room-badge">الغرفة 1: بناء الليغو وتفكيك التعاريف 🧱</div>
+            <h3 id="lego-title">ركّب المكعبات بالترتيب الصحيح لتصنع التعريف الوزاري:</h3>
+            <h2 id="target-definition-name" style="color: var(--primary);">مفهوم المتسعة الكهربائية</h2>
+            
+            <p style="color: #a4b0be; font-size: 0.95rem;">انقر على المكعبات بالترتيب الصحيح لبناء الجملة:</p>
+            
+            <div class="lego-dropzone" id="dropzone">
+                <span id="placeholder-text" style="color:#57606f;">التعريف فارغ.. ابدأ بصف المكعبات هنا</span>
+            </div>
+
+            <button class="btn-clear-lego" onclick="clearLegoCurrent()">إعادة ترتيب هذا التعريف 🔄</button>
+
+            <div class="lego-blocks-container" id="blocks-warehouse"></div>
+
+            <div class="iraqi-explanation" id="iraqi-box">
+                <strong style="color: var(--accent-orange); font-size: 1.1rem;">🗣️ بالعامية شني يعني؟</strong>
+                <p id="iraqi-text" style="margin: 5px 0 0 0;"></p>
+            </div>
+
+            <button class="btn-next" id="lego-next-btn" onclick="nextLegoDefinition()">التعريف التالي ➔</button>
+        </div>
+
+
+        <div id="quiz-room" class="card" style="display:none;">
+            <div class="room-badge" style="background:#3742fa; color:white;">الغرفة 3: المُختبِر الصبور الشامل 🧠</div>
+            <div class="q-header">
+                <span id="progress-text">السؤال 1 من 13</span>
+                <span style="color: var(--success);" id="live-score">النقاط: 0</span>
+            </div>
+            <div class="question-text" id="q-text">جاري تحميل السؤال...</div>
+            <div id="options-box"></div>
+
+            <div class="explanation-box" id="explain-box">
+                <strong style="color: var(--accent-orange); font-size: 1.1rem;">💡 التوضيح الوزاري الصارم ومفكرة الفهم:</strong>
+                <p id="explain-text" style="margin-top: 5px;"></p>
+            </div>
+
+            <button class="btn-next" id="quiz-next-btn" onclick="goToNextQuiz()">السؤال التالي ➔</button>
+        </div>
+
+
+        <div id="score-room" class="card" style="display:none; text-align:center;">
+            <h2>🏆 انتهت رحلتك التعليمية في الفصل الأول!</h2>
+            <p>درجتك الوزارية المحسوبة بكل دقة:</p>
+            <div class="score-circle" id="final-res">0 / 0</div>
+            <p id="evaluation-text" style="font-size: 1.2rem; font-weight: bold;"></p>
+            <button class="option-btn" style="text-align:center; background: var(--primary); color:black; font-weight:bold;" onclick="resetWholeSystem()">إعادة تشغيل المنصة من الصفر 🔄</button>
+        </div>
+
+    </div>
+
+    <script>
+        // داتا الغرفة الأولى: لعبة الليغو لتثبيت حفظ التعاريف الأساسية بالفيديو
+        const legoData = [
+            {
+                name: "تعريف المتسعة الكهربائية",
+                correctOrder: ["جهاز يستعمل", "لتخزين الشحنات والطاقة", "يتكون من زوج أو أكثر", "يفصل بينهما عازل"],
+                shuffled: ["لتخزين الشحنات والطاقة", "يفصل بينهما عازل", "جهاز يستعمل", "يتكون من زوج أو أكثر"],
+                iraqi: "المتسعة هي مثل الخزان أو تانكي الماي، بس بمكان ما يخزن ماي، يخزن شحنات كهربائية وطاقة، وصاير من صفيحتين وبيناتهم عازل يمنع الشحنات تطير!"
+            },
+            {
+                name: "تعريف المواد العازلة كهربائياً",
+                correctOrder: ["مواد غير موصلة", "في الظروف الاعتيادية", "تعمل على تقليل المجال", "وزيادة سعة المتسعة"],
+                shuffled: ["وزيادة سعة المتسعة", "مواد غير موصلة", "تعمل على تقليل المجال", "في الظروف الاعتيادية"],
+                iraqi: "العازل هو مثل سد أو حاجز واير حماية (مثل الجامات أو البلاستيك) ما يمرر كهرباء، بس من تخليه بالمتسعة يطحن المجال الكهربائي ويصغره وبالمقابل يخلي المتسعة تشيل شحنات أكثر!"
+            },
+            {
+                name: "تعريف ثابت العزل الكهربائي (k)",
+                correctOrder: ["هو النسبة بين", "سعة المتسعة بالعازل", "إلى سعتها بالفراغ", "وهو خالٍ من الوحدات"],
+                shuffled: ["إلى سعتها بالفراغ", "هو النسبة بين", "وهو خالٍ من الوحدات", "سعة المتسعة بالعازل"],
+                iraqi: "ثابت العزل هذا رقم مجرد، يعلمك المادة مالتك شكد راح تضاعف وتكبر سعة المتسعة مقارنة لو جان بين الصفيحتين بس هوى!"
+            }
+        ];
+
+        // داتا الغرفة الثالثة: 13 سؤالاً وزارياً شاملاً للفيديو بالتفصيل
+        const quizDatabase = [
+            { q: "س1: علل وزاري: نادراً ما يُستعمل الموصل الكروي المنفرد المعزول لتخزين الشحنات الكهربائية؟", options: ["لأن الاستمرار في إضافة الشحنات يرفع جهده (V)، فيزداد فرق الجهد والمجال الكهربائي للحد الذي يحصل عنده انهيار وتفريغ كهربائي في الهواء المحيط.", "لأن شكل الكرة الهندسي يشتت الشحنات ويجعلها تتسرب بدون ارتفاع الجهد الكهربائي."], correct: 0, info: "إضافة الشحنات تزيد الجهد الكهربائي للموصل طردياً، مما يؤدي لزيادة المجال الكهربائي المحيط به ويسبب شرارة وتفريغاً كهربائياً." },
+            { q: "س2: ما هو التفسير الفيزيائي لكون صافي الشحنة الكلية على صفيحتي المتسعة المشحونة يساوي صفراً؟", options: ["لأن الشحنات تفنى وتختفي داخل المادة العازلة فور فصل البطارية.", "لأن الصفيحتين تحملان شحنتين متساويتين تماماً في المقدار ومختلفتين في النوع (+Q و -Q)، والمجموع الجبري لهما يعطي صفراً."], correct: 1, info: "على الرغم من أن المتسعة مشحونة، إلا أن مجموع الشحنات الموجبة على صفيحة يساوي السالبة على الأخرى، فتكون المحصلة الجبرية صفر." },
+            { q: "س3: علل وزاري: يعد لمس صفيحتي متسعة مشحونة ومفصولة عن المصدر باليد مباشرة خطراً جداً؟", options: ["لأنها تفرغ كمية شحنتها الكبيرة جداً بلحظة واحدة في يد الشخص الذي يلمسها، حيث تعد اليد مادة موصلة مكملة للدائرة.", "لأن المادة العازلة ترسل موجات مغناطيسية تؤثر على كهرباء القلب دون تفريغ فعلي للشحنات."], correct: 0, info: "المتسعة تختزن طاقة هائلة، ولمسها باليد يفرغ كل هذه الشحنات المخزونة في الجسم بلحظة خاطفة ومفاجئة." },
+            { q: "س4: ما هو التعريف الدقيق للمواد العازلة كهربائياً وما وظيفتها الأساسية؟", options: ["مواد لا تسمح بمرور التيار الكهربائي بالظروف الاعتيادية، وتعمل على تقليل المجال الكهربائي بين الصفيحتين وزيادة سعة المتسعة.", "مواد شبه موصلة تزيد من سرعة التيار وتحافظ على ثبات المجال الكهربائي دون تغيير السعة."], correct: 0, info: "العوازل ليست موصلة، وتوضع في المتسعات لتقليل المجال الكهربائي وزيادة سعة التخزين." },
+            { q: "س5: علل وزاري: يقل مقدار المجال الكهربائي بين صفيحتي متسعة عند إدخال مادة عازلة بينهما؟", options: ["بسبب تولد مجال كهربائي داخل المادة العازلة (Ed) يكون معاكساً في الاتجاه للمجال الأصلي (E) بين الصفيحتين، فيضعف المجال المحصل.", "لأن العازل يمتص الشحنات السالبة فقط ويطرد الشحنات الموجبة خارج الصفيحة."], correct: 0, info: "المجال المحصل بوجود العازل (Ek) يقل بالنسبة للمجال الأصلي (E) نتيجة تولد مجال معاكس (Ed) داخل العازل: Ek = E - Ed." },
+            { q: "س6: ما هي الفوائد العملية المباشرة من إدخال مادة عازلة بين صفيحتي المتسعة بدلاً من الفراغ؟", options: ["زيادة سعة المتسعة، ومنع الانهيار الكهربائي المبكر للعازل عند تسليط فرق جهد كبير بين صفيحتيها.", "تقليل استهلاك الطاقة في الأسلاك وزيادة المقاومة الصرف للدائرة الكهربائية."], correct: 0, info: "يضمن العازل زيادة واضحة في سعة المتسعة التخزينية (Ck = k.C)، ويحميها من التلف والانهيار المبكر عند تطبيق فولتية عالية." },
+            { q: "س7: ما هو تعريف ثابت العزل الكهربائي (k) رياضياً؟", options: ["هو نسبة سعة المتسعة بوجود العازل (Ck) إلى سعتها بوجود الهواء أو الفراغ (C)، وهو كمية مجردة من الوحدات.", "هو حاصل ضرب المجال الكهربائي الأصلي في مساحة الصفيحة المتقابلة، ويقاس بوحدة الفيراد."], correct: 0, info: "ثابت العزل يعبر عن النسبة: k = Ck / C، وحيث أنه نسبة بين كميتين متماثلتين في الوحدات فإنه يُحسب كعدد مجرد بدون أي وحدات قياس." },
+            { q: "س8: ما الذي يميز جزيئات العوازل القطبية (مثل الماء النقي) عن العوازل غير القطبية؟", options: ["تمتلك جزيئاتها عزوماً كهربائية ثنائية القطب دائمية، والتباعد بين مركزي شحنتيها (الموجبة والسالبة) يكون ثابتاً.", "التباعد بين مركزي شحنتيها متغير دائماً وتكتسب عزومها بالحث المؤقت فقط عند غياب المجال."], correct: 0, info: "العوازل القطبية جزيئاتها عبارة عن (دايبولات) دائمية بتباعد ثابت ومستقر بين الشحنة الموجبة والسالبة." },
+            { q: "س9: أين وكيف تظهر الشحنات السطحية المقيدة عند إدخال عازل غير قطبي (كالزجاج) بين صفيحتين؟", options: ["تظهر شحنات سطحية مقيدة على وجهي العازل بالحث الكهربائي (سالبة تواجه الصفيحة الموجبة، وموجبة تواجه الصفيحة السالبة).", "تتجمع الشحنات في مركز المادة العازلة على شكل شحنات حرة طليقة تنتقل عبر الأسلاك الخارجية."], correct: 0, info: "المجال الخارجي يزيح مركزي الشحنة إزاحة ضئيلة جداً في العازل غير القطبي، فتتولد شحنات سطحية مقيدة ومعاكسة على جدران العازل المتقابلة مع الصفيحتين." },
+            { q: "س10: ما هي المكونات والميزات الرئيسية للمتسعة الإلكتروليتية (الكيميائية)؟", options: ["تتألف من صفيحة ألمنيوم وعجينة إلكتروليتية، وتمتاز بتحملها فرق جهد كهربائي عالٍ وتوضع علامات قطبية لحمايتها عند الربط.", "تتألف من صفيحتين ورقتين مرنتين، وتستخدم في تغيير الترددات الضعيفة جداً وتخلو من القطبية."], correct: 0, info: "تتولد مادتها العازلة نتيجة التفاعل الكيميائي بين الألمنيوم والعجينة، وتتميز بقدرتها العالية على تحمل الجهد العالي ولها قطبية محددة (+/-)." },
+            { q: "س11: ما الفائدة الفيزيائية وكيف تعمل المتسعة الموضوعة في اللاقطة الصوتية (الميكروفون)؟", options: ["تحول الذبذبات الميكانيكية (الصوتية) إلى ذبذبات كهربائية بالتردد نفسه، نتيجة تغير البعد (d) بين صفيحتيها الثابتة والمرنة عند التحدث.", "تقوم بتخزين الموجات الصوتية على شكل طاقة مغناطيسية ساكنة داخل العجينة الإلكتروليتية."], correct: 0, info: "الاهتزاز الصوتي يحرك الصفيحة المرنة فيتغير البعد (d) دورياً، مما يؤدي لتغير السعة وضخ تيار مهتز بنفس تردد الصوت تماماً." },
+            { q: "س12: ما الغرض الأساسي والتفسير الفيزيائي لكل من ربط المتسعات على التوازي والتوالي؟", options: ["التوازي لزيادة المساحة (A) فتكبر السعة المكافئة، والتوالي لزيادة البعد (d) لتتحمل المجموعة فرق جهد أكبر لا تتحمله المتسعة المفردة.", "التوازي لزيادة البعد الهندسي لتقليل استهلاك البطارية، والتوالي لزيادة المساحة المتقابلة."], correct: 0, info: "ربط التوازي يزيد المساحة المتقابلة (A) طردياً مع السعة، وربط التوالي يزيد البعد (d) عكسياً مع السعة لكنه يحمي الدائرة من التلف عند الفولتيات العالية." },
+            { q: "س13: علل وزاري: تعد المتسعة مفتاحاً مفتوحاً في دوائر التيار المستمر (DC) بعد اكتمال شحنها؟", options: ["لأنه عند اكتمال الشحن يتساوى جهد كل صفيحة مع قطب البطارية المتصل به، فيصبح فرق جهد المتسعة مساوياً لجهد البطارية وينعدم التيار.", "لأن المتسعة تقطع السلك النحاسي داخلياً وتمنع الشحنات من الحركة الفيزيائية."], correct: 0, info: "عند تساوي فولتية المتسعة المشحونة مع فولتية البطارية، يصبح فرق الجهد على طرفي مقاومة الدائرة يساوي صفراً، ووفق قانون أوم ينقطع التيار تماماً (I = 0)." }
+        ];
+
+        // متغيرات التحكم بالمنصة والنظام
+        let legoIndex = 0;
+        let legoCurrentSelection = [];
+        
+        let quizIndex = 0;
+        let quizPoints = 0;
+        let quizAnswered = false;
+
+        // دالة بدء تشغيل المنصة والتحقق من الذاكرة المحفوظة تلقائياً
+        function startPlatform() {
+            if (localStorage.getItem('saved_lego_idx')) {
+                legoIndex = parseInt(localStorage.getItem('saved_lego_idx'));
+                quizIndex = parseInt(localStorage.getItem('saved_quiz_idx') || "0");
+                quizPoints = parseInt(localStorage.getItem('saved_quiz_points') || "0");
+            }
+            
+            // تحديد أي غرفة تفتح للطالب بناء على تقدمه القديم
+            if (legoIndex >= legoData.length) {
+                switchToRoom3();
+            } else {
+                loadLegoDefinition();
+            }
+        }
+
+        // ==================== غــرفــة الـلـيـغـو (1) ====================
+        function loadLegoDefinition() {
+            legoCurrentSelection = [];
+            document.getElementById('lego-next-btn').style.display = 'none';
+            document.getElementById('iraqi-box').style.display = 'none';
+            
+            let currentDef = legoData[legoIndex];
+            document.getElementById('target-definition-name').innerText = currentDef.name;
+            
+            renderDropzone();
+            
+            // توليد المكعبات مبعثرة بالأسفل
+            let warehouse = document.getElementById('blocks-warehouse');
+            warehouse.innerHTML = "";
+            currentDef.shuffled.forEach((text) => {
+                let block = document.createElement('div');
+                block.className = 'lego-block';
+                block.innerText = text;
+                block.onclick = () => selectBlock(text, block);
+                warehouse.appendChild(block);
+            });
+        }
+
+        function selectBlock(text, blockElement) {
+            // منع النقر المتكرر على نفس المكعب المختار
+            if(legoCurrentSelection.includes(text)) return;
+            
+            legoCurrentSelection.push(text);
+            blockElement.style.opacity = "0.4"; // تغبيش المكعب من المخزن لبيان أنه سُحب
+            
+            renderDropzone();
+            checkLegoOrder();
+        }
+
+        function renderDropzone() {
+            let zone = document.getElementById('dropzone');
+            if(legoCurrentSelection.length === 0) {
+                zone.innerHTML = `<span id="placeholder-text" style="color:#57606f;">التعريف فارغ.. ابدأ بصف المكعبات هنا</span>`;
+                return;
+            }
+            
+            zone.innerHTML = "";
+            legoCurrentSelection.forEach((text) => {
+                let b = document.createElement('div');
+                b.className = 'lego-block lego-selected-in-zone';
+                b.innerText = text;
+                zone.appendChild(b);
+            });
+        }
+
+        function clearLegoCurrent() {
+            legoCurrentSelection = [];
+            renderDropzone();
+            // إعادة تفتيح المكعبات في المخزن للبدء من جديد
+            let blocks = document.getElementById('blocks-warehouse').getElementsByClassName('lego-block');
+            for(let b of blocks) {
+                b.style.opacity = "1";
+            }
+        }
+
+        function checkLegoOrder() {
+            let currentDef = legoData[legoIndex];
+            if (legoCurrentSelection.length === currentDef.correctOrder.length) {
+                // فحص هل الترتيب المختار يطابق الترتيب الوزاري الصحيح؟
+                let isCorrect = true;
+                for(let i=0; i < currentDef.correctOrder.length; i++) {
+                    if(legoCurrentSelection[i] !== currentDef.correctOrder[i]) {
+                        isCorrect = false;
+                    }
+                }
+
+                if (isCorrect) {
+                    // تشغيل صوت أو وميض أخضر للفوز بالتعريف
+                    let zoneBlocks = document.getElementById('dropzone').getElementsByClassName('lego-block');
+                    for(let b of zoneBlocks) { b.className = 'lego-block selected-in-zone'; }
+                    
+                    document.getElementById('iraqi-text').innerText = currentDef.iraqi;
+                    document.getElementById('iraqi-box').style.display = 'block';
+                    document.getElementById('lego-next-btn').style.display = 'block';
+                    
+                    // تحديث الحفظ التلقائي في المتصفح
+                    localStorage.setItem('saved_lego_idx', legoIndex + 1);
+                } else {
+                    // اهتزاز وتنبيه الطالب بوجود خطأ بالترتيب
+                    alert("❌ الترتيب غير دقيق وزاريًا! اضغط على زر التصفير الأحمر وأعد المحاولة بتركيز.");
+                    clearLegoCurrent();
+                }
+            }
+        }
+
+        function nextLegoDefinition() {
+            legoIndex++;
+            if(legoIndex < legoData.length) {
+                loadLegoDefinition();
+            } else {
+                switchToRoom3();
+            }
+        }
+
+        function switchToRoom3() {
+            document.getElementById('lego-room').style.display = 'none';
+            document.getElementById('quiz-room').style.display = 'block';
+            loadQuizQuestion();
+        }
+
+        // ==================== غــرفــة الـمُـخـتـبِـر الـصـبـور (3) ====================
+        function loadQuizQuestion() {
+            quizAnswered = false;
+            document.getElementById('quiz-next-btn').style.display = 'none';
+            document.getElementById('explain-box').style.display = 'none';
+            
+            if(quizIndex >= quizDatabase.length) {
+                showFinalResults();
+                return;
+            }
+
+            let q = quizDatabase[quizIndex];
+            document.getElementById('progress-text').innerText = `السؤال ${quizIndex + 1} من ${quizDatabase.length}`;
+            document.getElementById('live-score').innerText = `النقاط المستحقة: ${quizPoints}`;
+            document.getElementById('q-text').innerText = q.q;
+
+            let optionsBox = document.getElementById('options-box');
+            optionsBox.innerHTML = "";
+            q.options.forEach((opt, idx) => {
+                let btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => verifyQuizAnswer(idx, btn);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function verifyQuizAnswer(chosenIdx, btnElement) {
+            if(quizAnswered) return;
+            quizAnswered = true;
+
+            let q = quizDatabase[quizIndex];
+            let allBtns = document.getElementById('options-box').getElementsByTagName('button');
+
+            if(chosenIdx === q.correct) {
+                btnElement.className = 'option-btn correct';
+                quizPoints++;
+            } else {
+                btnElement.className = 'option-btn wrong';
+                allBtns[q.correct].className = 'option-btn correct'; // تظهير الصح فوراً للطالب
+            }
+
+            // تدوين التقدم محلياً في الذاكرة التلقائية
+            localStorage.setItem('saved_quiz_idx', quizIndex + 1);
+            localStorage.setItem('saved_quiz_points', quizPoints);
+
+            document.getElementById('explain-text').innerText = q.info;
+            document.getElementById('explain-box').style.display = 'block';
+            document.getElementById('quiz-next-btn').style.display = 'block';
+        }
+
+        function goToNextQuiz() {
+            quizIndex++;
+            loadQuizQuestion();
+        }
+
+        function showFinalResults() {
+            document.getElementById('quiz-room').style.display = 'none';
+            document.getElementById('score-room').style.display = 'block';
+            
+            document.getElementById('final-res').innerText = `${quizPoints} / ${quizDatabase.length}`;
+            
+            let pct = (quizPoints / quizDatabase.length) * 100;
+            let msg = "";
+            if(pct === 100) msg = "🥇 مبروك! قفلت المادة والتعاريف والتعاليل بالكامل بذكاء خارق!";
+            else if(pct >= 75) msg = "✨ رائع جداً! مجهودك بطل ومستواك الوزاري رصين وقوي جداً.";
+            else msg = "📚 نتيجتك متوسطة، ننصحك بإعادة النظام وتكرار ترتيب الليغو لحفظ أعمق للذاكرة.";
+            
+            document.getElementById('evaluation-text').innerText = msg;
+            localStorage.clear(); // مسح الحفظ عند نيل الشهادة والنتيجة النهائية بنجاح
+        }
+
+        function resetWholeSystem() {
+            localStorage.clear();
+            legoIndex = 0;
+            quizIndex = 0;
+            quizPoints = 0;
+            document.getElementById('score-room').style.display = 'none';
+            document.getElementById('lego-room').style.display = 'block';
+            loadLegoDefinition();
+        }
+
+        // تشغيل النظام تلقائياً عند تحميل الصفحة
+        window.onload = startPlatform;
+    </script>
+</body>
+</html>
